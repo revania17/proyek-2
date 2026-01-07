@@ -15,6 +15,8 @@ class Dashboard extends BaseController
             return redirect()->to('/login');
         }
 
+        $year = $this->request->getGet('year') ?? date('Y');
+
         // Initialize data dengan default values
         $data = [
             'title' => 'Dashboard Analitik - Creative Cell',
@@ -104,7 +106,17 @@ class Dashboard extends BaseController
 
         // --- Grafik Bulanan ---
         $pesananModel = new PesananModel();
-        $data['monthlySales'] = $pesananModel->getMonthlySales();
+        $sales = $pesananModel->getMonthlySalesByYear($year);
+
+        // siapkan 12 bulan default 0
+        $monthlySales = array_fill(1, 12, 0);
+
+        foreach ($sales as $row) {
+            $monthlySales[(int)$row['bulan']] = (int)$row['total'];
+        }
+
+        $data['monthlySales'] = $monthlySales;
+        $data['year'] = $year;
 
         return view('dashboard', $data);
     }

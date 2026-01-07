@@ -230,6 +230,16 @@
                         </div>
 
                         <div class="card-body bg-white rounded-bottom">
+                            <form method="get" class="mb-3">
+                                <label class="fw-bold me-2">Pilih Tahun:</label>
+                                <select name="year" class="form-select d-inline w-auto" onchange="this.form.submit()">
+                                    <?php for ($y = 2024; $y <= date('Y') + 1; $y++) : ?>
+                                        <option value="<?= $y ?>" <?= $y == $year ? 'selected' : '' ?>>
+                                            <?= $y ?>
+                                        </option>
+                                    <?php endfor; ?>
+                                </select>
+                            </form>
                             <canvas id="monthlyChart"></canvas>
                         </div>
                     </div>
@@ -248,41 +258,25 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script>
-        const rawLabels = <?= json_encode(array_column($monthlySales, 'bulan')); ?>;
-        const rawData = <?= json_encode(array_column($monthlySales, 'total')); ?>;
+        const labels = [
+            "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+            "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+        ];
 
-        const year = rawLabels.length > 0 ?
-            rawLabels[0].split('-')[0] :
-            new Date().getFullYear();
+        const data = <?= json_encode(array_values($monthlySales)); ?>;
 
-        const allMonths = Array.from({
-            length: 12
-        }, (_, i) => {
-            const month = String(i + 1).padStart(2, '0');
-            return `${year}-${month}`;
-        });
+        const ctx = document.getElementById('monthlyChart').getContext('2d');
 
-        const finalData = allMonths.map(month => {
-            const index = rawLabels.indexOf(month);
-            return index !== -1 ? rawData[index] : 0;
-        });
-
-        const ctxMonthly = document.getElementById('monthlyChart').getContext('2d');
-
-        new Chart(ctxMonthly, {
+        new Chart(ctx, {
             type: 'line',
             data: {
-                labels: allMonths,
+                labels: labels,
                 datasets: [{
-                    label: 'Jumlah Transaksi Selesai',
-                    data: finalData,
-                    borderWidth: 2,
+                    label: 'Penjualan Tahun <?= $year ?>',
+                    data: data,
                     tension: 0.4,
-                    fill: false,
-                    borderColor: 'rgba(153, 102, 255, 1)',
-                    backgroundColor: 'rgba(153, 102, 255, 0.4)',
-                    pointRadius: 5,
-                    pointHoverRadius: 7
+                    borderWidth: 2,
+                    fill: true
                 }]
             },
             options: {
@@ -298,7 +292,6 @@
             }
         });
     </script>
-
 </body>
 
 </html>

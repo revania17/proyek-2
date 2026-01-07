@@ -48,4 +48,14 @@ class PesananModel extends Model
             ->orderBy('bulan', 'ASC')
             ->findAll();
     }
+
+    public function getMonthlySalesByYear($year)
+    {
+        return $this->select("MONTH(dibuat) AS bulan, COUNT(*) AS total")
+            ->where('status_pesanan', 'selesai')
+            ->where('YEAR(dibuat)', $year)
+            ->groupBy('bulan')
+            ->orderBy('bulan', 'ASC')
+            ->findAll();
+    }
 }
